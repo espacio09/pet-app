@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import {
   Link,
@@ -8,6 +8,9 @@ import {
   useLocation,
 } from "react-router-dom";
 import DashboardCards from "./DashboardCards";
+import App from "../../../../App";
+import { getVisits } from "../../../types/visits";
+import { VISIT_STATUSES } from "../../../types/Visit";
 
 vi.mock("../../../types/owners", () => ({
   getOwners: vi.fn().mockResolvedValue([]),
@@ -203,6 +206,45 @@ describe("Navegación por Dashboard", () => {
       "/follow-ups",
     );
   });
+
+  it("opens the real visits page with visits in every status", async () => {
+    const visits = VISIT_STATUSES.map((visitStatus, index) => ({
+      visitId: index + 1,
+      appointmentId: index + 1,
+      billingId: index + 1,
+      visitDate: "2026-11-25T10:00:00.000Z",
+      petId: index + 1,
+      petName: `Patient ${index + 1}`,
+      ownerName: "Owner",
+      vet: "Veterinarian",
+      reason: "Consultation",
+      diagnosis: null,
+      treatment: null,
+      medication: null,
+      visitNotes: null,
+      indication: null,
+      visitStatus,
+      followUpDate: null,
+    }));
+    vi.mocked(getVisits)
+      .mockResolvedValueOnce(visits)
+      .mockResolvedValueOnce(visits);
+
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <App />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(await screen.findByRole("link", { name: /4 visits/i }));
+    const table = await screen.findByRole("table", { name: "Visits" });
+    for (const [index, status] of VISIT_STATUSES.entries()) {
+      const row = within(table).getByRole("row", {
+        name: new RegExp(`Patient ${index + 1}`),
+      });
+      expect(within(row).getByText(status)).toBeInTheDocument();
+    }
+  }, 10000);
 
   it("navigates from the dashboard to veterinarians", () => {
     render(

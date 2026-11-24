@@ -2,12 +2,11 @@ import { Alert, Box, Button, Typography } from "@mui/material";
 import { Link } from "react-router-dom";
 import VisitsList from "../components/VisitsList";
 import { useVisits } from "../hooks/useVisits";
+import { requiresFollowUp } from "../types/Visit";
 
 export default function FollowUpsPage() {
-  const { visits, loading, error } = useVisits();
-  const followUps = visits.filter(
-    (visit) => visit.visitStatus === "FOLLOW_UP_REQUIRED",
-  );
+  const { visits, loading, error, updateVisitInList } = useVisits();
+  const followUps = visits.filter(requiresFollowUp);
 
   return (
     <Box sx={{ p: 2 }}>
@@ -28,7 +27,7 @@ export default function FollowUpsPage() {
       ) : error ? null : followUps.length === 0 ? (
         <Typography>No follow-ups required.</Typography>
       ) : (
-        <VisitsList visits={followUps} />
+        <VisitsList visits={followUps} onVisitUpdated={updateVisitInList} showFollowUpDate />
       )}
     </Box>
   );

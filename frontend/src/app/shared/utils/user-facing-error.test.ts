@@ -75,6 +75,19 @@ describe("getUserFacingHttpErrorMessage", () => {
     );
   });
 
+  it("explains when the running backend lacks the visit deletion route", async () => {
+    const response = new Response(
+      JSON.stringify({ message: "Cannot DELETE /visits" }),
+      { status: 404 },
+    );
+
+    await expect(
+      getUserFacingHttpErrorMessage(response, "Fallback message"),
+    ).resolves.toBe(
+      "El backend no reconoce la ruta para eliminar visitas. Reinícialo con la versión actual e inténtalo de nuevo.",
+    );
+  });
+
   it("shows validation details returned by the server for HTTP 400", async () => {
     const response = new Response(
       JSON.stringify({

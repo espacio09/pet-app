@@ -1,3 +1,13 @@
+export function formatLocalDateTime(value: string): string {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? value
+    : new Intl.DateTimeFormat("de-DE", {
+        dateStyle: "medium",
+        timeStyle: "short",
+      }).format(date);
+}
+
 export function getLocalDateTimeValues(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return { date: "", time: "" };

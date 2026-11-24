@@ -11,6 +11,7 @@ import { usePets } from "../../../hooks/usePets";
 import { useAppointments } from "../../../hooks/useAppointments";
 import { useVisits } from "../../../hooks/useVisits";
 import { useBillings } from "../../../hooks/useBillings";
+import { requiresFollowUp } from "../../../types/Visit";
 
 export default function DashboardCards() {
   const { owners } = useOwners();
@@ -30,9 +31,7 @@ export default function DashboardCards() {
   const activeBillings = billings.filter(
     (billing) => billing.billingStatus !== "COMPLETED",
   );
-  const followUps = visits.filter(
-    (visit) => visit.visitStatus === "FOLLOW_UP_REQUIRED",
-  );
+  const followUps = visits.filter(requiresFollowUp);
 
   const cards = [
     {

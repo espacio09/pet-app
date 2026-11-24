@@ -71,6 +71,18 @@ export async function getUserFacingHttpErrorMessage(
     }
     if (
       typeof message === "string" &&
+      /^Cannot DELETE \/visits$/i.test(message)
+    ) {
+      return "El backend no reconoce la ruta para eliminar visitas. Reinícialo con la versión actual e inténtalo de nuevo.";
+    }
+    if (
+      typeof message === "string" &&
+      /^Cannot PATCH \/visits\/\d+$/i.test(message)
+    ) {
+      return "El backend no reconoce la ruta para actualizar visitas. Reinícialo con la versión actual e inténtalo de nuevo.";
+    }
+    if (
+      typeof message === "string" &&
       /^Cita \d+ no encontrada\.?$/i.test(message)
     ) {
       return "La cita ya no existe en el servidor. Recarga la lista e inténtalo de nuevo.";

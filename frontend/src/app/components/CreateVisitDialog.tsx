@@ -24,6 +24,9 @@ import {
   getLocalDateTimeValues,
 } from "../shared/utils/appointment-date-time";
 import { getUserFacingErrorMessage } from "../shared/utils/user-facing-error";
+import FollowUpFields from "./FollowUpFields";
+
+const CUSTOM_REASON = "__custom__";
 
 interface CreateVisitDialogProps {
   open: boolean;
@@ -50,12 +53,15 @@ export default function CreateVisitDialog({
     appointment.notes ?? "",
   );
   const [reason, setReason] = useState("");
+  const [customReason, setCustomReason] = useState("");
   const [diagnosis, setDiagnosis] = useState("");
   const [treatment, setTreatment] = useState("");
   const [medication, setMedication] = useState("");
   const [visitNotes, setVisitNotes] = useState("");
   const [indication, setIndication] = useState("");
   const [visitStatus, setVisitStatus] = useState<VisitStatus>("OPEN");
+  const [followUp, setFollowUp] = useState(false);
+  const [followUpDate, setFollowUpDate] = useState("");
   const [visitId, setVisitId] = useState<number | null>(null);
   const [billingId, setBillingId] = useState<number | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
@@ -65,8 +71,13 @@ export default function CreateVisitDialog({
 
   const handleSave = async () => {
     const appointmentDate = getLocalDateTimeISOString(date, time);
-    if (!appointmentDate || !appointmentReason.trim() || !reason.trim()) {
+    const visitReason = reason === CUSTOM_REASON ? customReason.trim() : reason;
+    if (!appointmentDate || !appointmentReason.trim() || !visitReason) {
       setErrorMessage("Introduce una fecha, hora y motivo de visita válidos.");
+      return;
+    }
+    if (followUp && !followUpDate) {
+      setErrorMessage("Introduce una fecha de seguimiento.");
       return;
     }
 
@@ -81,13 +92,14 @@ export default function CreateVisitDialog({
           status: appointmentStatus,
           notes: appointmentNotes.trim(),
         },
-        reason: reason.trim(),
+        reason: visitReason,
         diagnosis: diagnosis.trim(),
         treatment: treatment.trim(),
         medication: medication.trim(),
         visitNotes: visitNotes.trim(),
         indication: indication.trim(),
         visitStatus,
+        followUpDate: followUp ? followUpDate : null,
       });
       setVisitId(createdVisit.visitId);
       setBillingId(createdVisit.billingId);
@@ -254,12 +266,29 @@ export default function CreateVisitDialog({
             disabled
           />
           <TextField
+            select
             label="Motivo"
             value={reason}
             onChange={(event) => setReason(event.target.value)}
             disabled={isDisabled}
             required
-          />
+          >
+            {APPOINTMENT_REASONS.map((option) => (
+              <MenuItem key={option} value={option}>
+                {option}
+              </MenuItem>
+            ))}
+            <MenuItem value={CUSTOM_REASON}>Descripción libre</MenuItem>
+          </TextField>
+          {reason === CUSTOM_REASON && (
+            <TextField
+              label="Descripción del motivo"
+              value={customReason}
+              onChange={(event) => setCustomReason(event.target.value)}
+              disabled={isDisabled}
+              required
+            />
+          )}
           <TextField
             select
             label="Visit status"
@@ -279,6 +308,13 @@ export default function CreateVisitDialog({
               </MenuItem>
             ))}
           </TextField>
+          <FollowUpFields
+            checked={followUp}
+            date={followUpDate}
+            disabled={isDisabled}
+            onCheckedChange={setFollowUp}
+            onDateChange={setFollowUpDate}
+          />
           <TextField
             label="Diagnóstico"
             value={diagnosis}

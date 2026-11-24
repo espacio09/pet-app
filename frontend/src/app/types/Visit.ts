@@ -20,6 +20,7 @@ export interface Visit {
   visitNotes: string | null;
   indication: string | null;
   visitStatus: VisitStatus;
+  followUpDate: string | null;
 }
 
 export interface VisitListItem extends Visit {
@@ -39,4 +40,22 @@ export interface CreateVisitRequest {
   visitNotes: string;
   indication: string;
   visitStatus: VisitStatus;
+  followUpDate: string | null;
+}
+
+export interface UpdateVisitRequest {
+  reason: string;
+  diagnosis: string;
+  treatment: string;
+  medication: string;
+  visitNotes: string;
+  indication: string;
+  visitStatus: VisitStatus;
+  followUpDate: string | null;
+}
+
+export function requiresFollowUp(visit: Visit): boolean {
+  return (
+    Boolean(visit.followUpDate) || visit.visitStatus === "FOLLOW_UP_REQUIRED"
+  );
 }

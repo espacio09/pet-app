@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import type { VisitListItem } from "../types/Visit";
+import type { Visit, VisitListItem } from "../types/Visit";
 import { getVisits } from "../types/visits";
 import { getUserFacingErrorMessage } from "../shared/utils/user-facing-error";
 
@@ -32,5 +32,15 @@ export function useVisits() {
     void reloadVisits().catch(() => undefined);
   }, [reloadVisits]);
 
-  return { visits, loading, error, reloadVisits };
+  const updateVisitInList = useCallback((updatedVisit: Visit) => {
+    setVisits((current) =>
+      current.map((visit) =>
+        visit.visitId === updatedVisit.visitId
+          ? { ...visit, ...updatedVisit }
+          : visit,
+      ),
+    );
+  }, []);
+
+  return { visits, loading, error, reloadVisits, updateVisitInList };
 }
