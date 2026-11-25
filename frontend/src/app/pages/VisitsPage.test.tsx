@@ -61,6 +61,27 @@ describe("VisitsPage", () => {
     );
   });
 
+  it("shows the follow-up date column", () => {
+    const visit = vi.mocked(useVisits)().visits[0];
+    vi.mocked(useVisits).mockReturnValue({
+      visits: [{ ...visit, followUpDate: "2026-12-10" }],
+      loading: false,
+      error: "",
+      reloadVisits: vi.fn(),
+      updateVisitInList: vi.fn(),
+    });
+    render(
+      <MemoryRouter>
+        <VisitsPage />
+      </MemoryRouter>,
+    );
+    const table = screen.getByRole("table", { name: "Visits" });
+    expect(
+      within(table).getByRole("columnheader", { name: "Follow-up date" }),
+    ).toBeInTheDocument();
+    expect(within(table).getByText("2026-12-10")).toBeInTheDocument();
+  });
+
   it("opens a visit's details from its row without opening them from the checkbox", () => {
     const visit = vi.mocked(useVisits)().visits[0];
     vi.mocked(useVisits).mockReturnValue({
@@ -270,6 +291,30 @@ describe("VisitsPage", () => {
       );
       expect(await within(dialog).findByText("Visit changes saved.")).toBeInTheDocument();
     }, 20000);
+
+  it("shows a missing follow-up date next to Save and keeps the edits", () => {
+    render(
+      <MemoryRouter>
+        <VisitsPage />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole("row", { name: /Open visit 7 details/ }));
+    const dialog = screen.getByRole("dialog", { name: "Visit details" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Edit" }));
+    fireEvent.change(within(dialog).getByLabelText("Tratamiento"), {
+      target: { value: "Rest" },
+    });
+    fireEvent.click(within(dialog).getByRole("checkbox", { name: "Follow-up" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    const alert = within(dialog).getByRole("alert");
+    expect(alert).toHaveTextContent("Introduce una fecha de seguimiento.");
+    expect(alert.closest(".MuiDialogActions-root")).toContainElement(
+      within(dialog).getByRole("button", { name: "Save" }),
+    );
+    expect(within(dialog).getByLabelText("Tratamiento")).toHaveValue("Rest");
+    expect(updateVisit).not.toHaveBeenCalled();
+  }, 20000);
   it("filters by owner, pet and local date and clears filters and selection", () => {
     const visit = vi.mocked(useVisits)().visits[0];
     vi.mocked(useVisits).mockReturnValue({

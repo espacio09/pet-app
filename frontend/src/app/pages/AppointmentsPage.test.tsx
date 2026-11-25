@@ -13,6 +13,7 @@ import {
   getAppointments,
   updateAppointment,
 } from "../types/appointments";
+import { createVisit } from "../types/visits";
 
 vi.mock("../types/appointments", () => ({
   getAppointments: vi.fn(),
@@ -117,6 +118,61 @@ describe("AppointmentsPage", () => {
     expect(within(createVisitDialog).getByLabelText("Visit ID")).toBeDisabled();
     expect(within(createVisitDialog).getByLabelText("Billing ID")).toBeDisabled();
   });
+
+  it.each([false, true])(
+    "closes the visit dialog after saving (refresh fails: %s)",
+    async (refreshFails) => {
+      vi.mocked(getAppointments).mockResolvedValueOnce([appointment]);
+      if (refreshFails) {
+        vi.mocked(getAppointments).mockRejectedValueOnce(
+          new Error("Refresh failed"),
+        );
+      } else {
+        vi.mocked(getAppointments).mockResolvedValueOnce([appointment]);
+      }
+      vi.mocked(createVisit).mockResolvedValue({
+        visitId: 7,
+        appointmentId: 1,
+        billingId: 12,
+        reason: "Vaccination",
+        diagnosis: null,
+        treatment: null,
+        medication: null,
+        visitNotes: null,
+        indication: null,
+        visitStatus: "OPEN",
+        followUpDate: null,
+      });
+
+      render(
+        <MemoryRouter>
+          <AppointmentsPage />
+        </MemoryRouter>,
+      );
+      fireEvent.click(
+        await screen.findByRole("row", { name: "Open appointment 1 details" }),
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Crear Visit" }));
+      fireEvent.mouseDown(screen.getByRole("combobox", { name: "Motivo" }));
+      fireEvent.click(screen.getByRole("option", { name: "Vaccination" }));
+      fireEvent.click(screen.getByRole("button", { name: "Save Visit" }));
+
+      await waitFor(() => {
+        expect(
+          screen.queryByRole("dialog", { name: "Crear Visit" }),
+        ).not.toBeInTheDocument();
+      });
+      expect(createVisit).toHaveBeenCalledOnce();
+      if (refreshFails) {
+        expect(
+          screen.getByText(
+            "Visit created, but the appointment details could not be refreshed.",
+          ),
+        ).toBeInTheDocument();
+      }
+    },
+    20000,
+  );
 
   it("saves appointment changes from the details modal", async () => {
     const appointmentDate = new Date("2026-12-03T14:45").toISOString();

@@ -133,11 +133,6 @@ export default function VisitDetailsModal({
             pt: 1,
           }}
         >
-          {error && (
-            <Alert severity="error" sx={{ gridColumn: "1 / -1" }}>
-              {error}
-            </Alert>
-          )}
           {success && (
             <Alert severity="success" sx={{ gridColumn: "1 / -1" }}>
               {success}
@@ -309,7 +304,12 @@ export default function VisitDetailsModal({
           />
         </Box>
       </DialogContent>
-      <DialogActions>
+      <DialogActions sx={{ flexWrap: "wrap" }}>
+        {error && (
+          <Alert severity="error" sx={{ width: "100%" }}>
+            {error}
+          </Alert>
+        )}
         {editing ? (
           <>
             <Button

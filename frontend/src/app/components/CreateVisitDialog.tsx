@@ -72,8 +72,12 @@ export default function CreateVisitDialog({
   const handleSave = async () => {
     const appointmentDate = getLocalDateTimeISOString(date, time);
     const visitReason = reason === CUSTOM_REASON ? customReason.trim() : reason;
-    if (!appointmentDate || !appointmentReason.trim() || !visitReason) {
-      setErrorMessage("Introduce una fecha, hora y motivo de visita válidos.");
+    if (!appointmentDate || !appointmentReason.trim()) {
+      setErrorMessage("Introduce una fecha, hora y motivo de cita válidos.");
+      return;
+    }
+    if (!visitReason) {
+      setErrorMessage("Selecciona o escribe un motivo de visita.");
       return;
     }
     if (followUp && !followUpDate) {
@@ -109,6 +113,7 @@ export default function CreateVisitDialog({
 
       try {
         await onCreated();
+        onClose();
       } catch {
         setErrorMessage(
           "Visit created, but the appointment details could not be refreshed.",
@@ -148,11 +153,6 @@ export default function CreateVisitDialog({
             pt: 1,
           }}
         >
-          {errorMessage && (
-            <Alert severity="error" sx={{ gridColumn: "1 / -1" }}>
-              {errorMessage}
-            </Alert>
-          )}
           {successMessage && (
             <Alert severity="success" sx={{ gridColumn: "1 / -1" }}>
               {successMessage}
@@ -358,7 +358,12 @@ export default function CreateVisitDialog({
           />
         </Box>
       </DialogContent>
-      <DialogActions>
+      <DialogActions sx={{ flexWrap: "wrap" }}>
+        {errorMessage && (
+          <Alert severity="error" sx={{ width: "100%" }}>
+            {errorMessage}
+          </Alert>
+        )}
         <Button onClick={onClose} disabled={isSaving}>
           {visitId === null ? "Cancel" : "Close"}
         </Button>

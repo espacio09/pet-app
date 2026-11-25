@@ -172,6 +172,7 @@ export default function VisitsPage() {
                 currentPage * rowsPerPage,
                 (currentPage + 1) * rowsPerPage,
               )}
+              showFollowUpDate
               selectedVisitIds={selectedIds}
               onSelectionChange={setSelectedIds}
               onVisitUpdated={updateVisitInList}

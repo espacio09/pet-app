@@ -40,13 +40,14 @@ describe("CreateVisitDialog", () => {
       followUpDate: "2026-12-10",
     });
     const onCreated = vi.fn().mockResolvedValue(undefined);
+    const onClose = vi.fn();
     const appointmentDate = new Date("2026-12-03T14:45").toISOString();
 
     render(
       <CreateVisitDialog
         open
         appointment={appointment}
-        onClose={vi.fn()}
+        onClose={onClose}
         onCreated={onCreated}
       />,
     );
@@ -105,6 +106,7 @@ describe("CreateVisitDialog", () => {
     expect(screen.getByLabelText("Visit ID")).toHaveValue("8");
     expect(screen.getByLabelText("Billing ID")).toHaveValue("12");
     expect(onCreated).toHaveBeenCalledOnce();
+    expect(onClose).toHaveBeenCalledOnce();
   }, 20000);
 
   it("offers the visit reasons and sends the selected predefined reason", async () => {
@@ -172,6 +174,12 @@ describe("CreateVisitDialog", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Save Visit" }));
     expect(createVisit).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Selecciona o escribe un motivo de visita.",
+    );
+    expect(screen.getByRole("alert").closest(".MuiDialogActions-root")).toContainElement(
+      screen.getByRole("button", { name: "Save Visit" }),
+    );
 
     fireEvent.mouseDown(screen.getByRole("combobox", { name: "Motivo" }));
     fireEvent.click(screen.getByRole("option", { name: "Descripción libre" }));
@@ -182,7 +190,7 @@ describe("CreateVisitDialog", () => {
 
     expect(createVisit).not.toHaveBeenCalled();
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "Introduce una fecha, hora y motivo de visita válidos.",
+      "Selecciona o escribe un motivo de visita.",
     );
   });
 
@@ -203,5 +211,28 @@ describe("CreateVisitDialog", () => {
       "Introduce una fecha de seguimiento.",
     );
     expect(createVisit).not.toHaveBeenCalled();
+  });
+
+  it("keeps the dialog open when the visit cannot be saved", async () => {
+    vi.mocked(createVisit).mockRejectedValue(new Error("No se pudo guardar."));
+    const onClose = vi.fn();
+    const onCreated = vi.fn();
+    render(
+      <CreateVisitDialog
+        open
+        appointment={appointment}
+        onClose={onClose}
+        onCreated={onCreated}
+      />,
+    );
+    fireEvent.mouseDown(screen.getByRole("combobox", { name: "Motivo" }));
+    fireEvent.click(screen.getByRole("option", { name: "Vaccination" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save Visit" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "No se pudo guardar.",
+    );
+    expect(onClose).not.toHaveBeenCalled();
+    expect(onCreated).not.toHaveBeenCalled();
   });
 });

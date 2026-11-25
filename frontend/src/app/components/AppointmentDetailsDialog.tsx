@@ -306,7 +306,15 @@ export default function AppointmentDetailsDialog({
         open
         appointment={appointment}
         onClose={() => setIsCreateVisitOpen(false)}
-        onCreated={onSaved}
+        onCreated={async () => {
+          try {
+            await onSaved();
+          } catch {
+            setErrorMessage(
+              "Visit created, but the appointment details could not be refreshed.",
+            );
+          }
+        }}
       />
     )}
     </>
