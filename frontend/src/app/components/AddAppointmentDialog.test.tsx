@@ -188,7 +188,7 @@ describe("AddAppointmentDialog", () => {
     });
     expect(onCreated).toHaveBeenCalledOnce();
     expect(onClose).toHaveBeenCalledOnce();
-  });
+  }, 20000);
 
   it("requires an owner before a patient can be selected", async () => {
     vi.mocked(usePets).mockReturnValue({

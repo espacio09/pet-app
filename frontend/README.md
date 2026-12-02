@@ -2,23 +2,23 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
-## Playwright UI tests
+## Live integration tests with Vitest
 
-Install the project dependencies and the Chrome browser used by Playwright:
+Vitest uses a default test timeout of 10 seconds; individual tests can set a
+different timeout when needed.
 
-```powershell
-npm install
-npx playwright install chrome
-```
-
-Run the UI tests headlessly, or open Chrome visibly:
+These read-only tests render the React app in jsdom and call the running backend
+and its database. They do not exercise a real browser. Start the backend with an
+isolated test database, then from `frontend` run:
 
 ```powershell
-npm run test:e2e
-npm run test:e2e:headed
+$env:VITE_PET_APP_LIVE_E2E = "1"
+npx vitest run src/test/live-integration.test.tsx
+Remove-Item Env:VITE_PET_APP_LIVE_E2E
 ```
 
-Place browser tests in `e2e/`. The existing example opens Google and checks its page title.
+They are skipped in ordinary Vitest runs. The backend must be at
+`http://localhost:3002`.
 
 Currently, two official plugins are available:
 
